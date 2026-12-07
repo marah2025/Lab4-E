@@ -1,0 +1,49 @@
+// Lab 4 - Experiment 1: Measure distance with HC-SR04
+
+const int TRIG_PIN = 11;
+const int ECHO_PIN = 12;
+
+const unsigned long TIMEOUT_US = 30000;
+
+// Returns distance in cm, or -1 if no echo was received
+float getDistanceCm() {
+
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+
+  digitalWrite(TRIG_PIN, LOW);
+
+  unsigned long echoTime = pulseIn(ECHO_PIN, HIGH, TIMEOUT_US);
+
+  if (echoTime == 0) {
+    return -1;
+  }
+
+  return echoTime * 0.034 / 2;
+}
+
+void setup() {
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+
+  float distance = getDistanceCm();
+
+  if (distance < 0) {
+    Serial.println("no echo");
+  }
+  else {
+    Serial.print("distance_cm:");
+    Serial.println(distance);
+  }
+
+  delay(100);
+}

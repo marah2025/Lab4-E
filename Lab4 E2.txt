@@ -1,0 +1,67 @@
+// Lab 4 - Experiment 2: Proximity Alarm
+
+const int TRIG_PIN = 11;
+const int ECHO_PIN = 12;
+
+const int LED_PIN = 10;
+const int BUZZER_PIN = 6;
+
+const unsigned long TIMEOUT_US = 30000;
+
+const float THRESHOLD_CM = 20.0;
+
+const int BEEP_HZ = 1000;
+
+float getDistanceCm() {
+
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+
+  digitalWrite(TRIG_PIN, LOW);
+
+  unsigned long echoTime = pulseIn(ECHO_PIN, HIGH, TIMEOUT_US);
+
+  if (echoTime == 0) {
+    return -1;
+  }
+
+  return echoTime * 0.034 / 2;
+}
+
+void setup() {
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+
+  float distance = getDistanceCm();
+
+  bool alarm = (distance > 0 && distance <= THRESHOLD_CM);
+
+  digitalWrite(LED_PIN, alarm ? HIGH : LOW);
+
+  if (alarm) {
+    tone(BUZZER_PIN, BEEP_HZ);
+  }
+  else {
+    noTone(BUZZER_PIN);
+  }
+
+  Serial.print("distance:");
+  Serial.print(distance);
+
+  Serial.print(",threshold:");
+  Serial.println(THRESHOLD_CM);
+
+  delay(100);
+}
